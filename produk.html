@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Katalog produk Rona Kosmetik. Filter per kategori dan cari berdasarkan nama.">
+  <meta property="og:title" content="Katalog Produk | Rona Kosmetik">
+  <meta property="og:description" content="Lihat skincare, makeup, parfum, dan perawatan rambut. Filter kategori dan cari produk favorit Anda.">
+  <meta property="og:type" content="website">
+  <title>Katalog Produk | Rona Kosmetik</title>
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@500;700;800&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("animasi-aktif");
+      window.__animasiAman = setTimeout(function () {
+        document.documentElement.classList.remove("animasi-aktif");
+      }, 4000);
+    }
+  </script>
+</head>
+<body data-halaman="produk">
+
+  <header class="header">
+    <div class="wadah bar">
+      <a href="index.html" class="logo">Rona<b>.</b> Kosmetik</a>
+      <button id="tombolMenu" class="tombol-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav id="menu" class="menu" aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="produk.html" aria-current="page">Produk</a>
+        <a href="keranjang.html">Keranjang (<span id="jumlahKeranjang">0</span>)</a>
+        <a href="checkout.html">Checkout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <noscript>
+      <p class="noscript">Halaman katalog ini membutuhkan JavaScript untuk menampilkan produk, filter, dan pencarian. Aktifkan JavaScript di browser Anda.</p>
+    </noscript>
+
+    <section class="judul-halaman">
+      <div class="wadah">
+        <h1 data-masuk>Katalog produk</h1>
+        <p data-masuk>Pilih kategori atau ketik nama produk.</p>
+      </div>
+    </section>
+
+    <section class="seksi">
+      <div class="wadah">
+        <div class="alat" data-scroll>
+          <div id="filterKategori" class="filter-grup" role="group" aria-label="Filter kategori"></div>
+          <input id="cari" class="kolom-cari" type="search" placeholder="Cari produk" aria-label="Cari produk">
+        </div>
+        <p id="jumlahProduk" class="jumlah-produk" data-scroll></p>
+        <div id="daftarProduk" class="grid-produk" data-scroll-grup></div>
+        <p id="pesanKosong" class="pesan-kosong" data-tampil hidden>Tidak ada produk dengan nama itu. Coba kata kunci lain atau pilih kategori Semua.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" data-scroll>
+    <div class="wadah">
+      <p><strong>Nama Mahasiswa, NIM 000000000</strong></p>
+      <p>Rona Kosmetik, proyek UAS Pemrograman Web 1, Universitas Pamulang Kampus Serang, 2026.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/jquery.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/animasi.js" defer></script>
+</body>
+</html>

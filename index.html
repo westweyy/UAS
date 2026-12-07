@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Rona Kosmetik menjual skincare, makeup, parfum, dan perawatan rambut dengan harga jelas dan diskon otomatis.">
+  <meta property="og:title" content="Rona Kosmetik | Skincare, Makeup, Parfum">
+  <meta property="og:description" content="Belanja skincare, makeup, parfum, dan perawatan rambut. Diskon 10% mulai Rp 300.000.">
+  <meta property="og:type" content="website">
+  <title>Rona Kosmetik | Skincare, Makeup, Parfum</title>
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@500;700;800&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("animasi-aktif");
+      window.__animasiAman = setTimeout(function () {
+        document.documentElement.classList.remove("animasi-aktif");
+      }, 4000);
+    }
+  </script>
+</head>
+<body data-halaman="beranda">
+
+  <header class="header">
+    <div class="wadah bar">
+      <a href="index.html" class="logo">Rona<b>.</b> Kosmetik</a>
+      <button id="tombolMenu" class="tombol-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav id="menu" class="menu" aria-label="Navigasi utama">
+        <a href="index.html" aria-current="page">Beranda</a>
+        <a href="produk.html">Produk</a>
+        <a href="keranjang.html">Keranjang (<span id="jumlahKeranjang">0</span>)</a>
+        <a href="checkout.html">Checkout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wadah hero-isi">
+        <div>
+          <h1 data-masuk>Kosmetik harian dengan harga yang jelas</h1>
+          <p data-masuk>Pilih skincare, makeup, parfum, dan perawatan rambut. Belanja mulai Rp 300.000 langsung dapat diskon 10%.</p>
+          <div class="hero-aksi" data-masuk>
+            <a href="produk.html" class="tombol">Lihat semua produk</a>
+            <a href="produk.html?kategori=Makeup" class="tombol tombol-garis">Makeup</a>
+          </div>
+        </div>
+        <div class="barisan" data-masuk aria-hidden="true">
+          <div class="batang" style="--t:190px;--w:#efc6cc;--i:0"><img src="img/velvet-matte-lipstick.svg" width="200" height="300" alt=""></div>
+          <div class="batang" style="--t:130px;--w:#d5e2dd;--i:1"><img src="img/hydra-glow-serum.svg" width="200" height="300" alt=""></div>
+          <div class="batang" style="--t:220px;--w:#e9c3b8;--i:2"><img src="img/eau-de-rose.svg" width="200" height="300" alt=""></div>
+          <div class="batang" style="--t:110px;--w:#e9d8d2;--i:3"><img src="img/gentle-foam-cleanser.svg" width="200" height="300" alt=""></div>
+          <div class="batang" style="--t:160px;--w:#cde0e6;--i:4"><img src="img/keratin-shampoo.svg" width="200" height="300" alt=""></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seksi">
+      <div class="wadah">
+        <h2 data-scroll>Belanja per kategori</h2>
+        <p class="sub" data-scroll>Pilih kategori untuk melihat produknya.</p>
+        <ul class="daftar-kategori" data-scroll-grup>
+          <li><a href="produk.html?kategori=Skincare">Skincare <span data-kategori="Skincare"></span></a></li>
+          <li><a href="produk.html?kategori=Makeup">Makeup <span data-kategori="Makeup"></span></a></li>
+          <li><a href="produk.html?kategori=Parfum">Parfum <span data-kategori="Parfum"></span></a></li>
+          <li><a href="produk.html?kategori=Rambut">Perawatan rambut <span data-kategori="Rambut"></span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="seksi seksi-putih">
+      <div class="wadah">
+        <h2 data-scroll>Produk pilihan</h2>
+        <p class="sub" data-scroll>Empat produk pilihan yang mewakili tiap kategori.</p>
+        <div id="produkUnggulan" class="grid-produk" data-scroll-grup></div>
+      </div>
+    </section>
+
+    <section class="seksi">
+      <div class="wadah">
+        <h2 data-scroll>Aturan belanja</h2>
+        <dl class="info-lugas" data-scroll-grup>
+          <div>
+            <dt>Diskon</dt>
+            <dd>Subtotal Rp 300.000 atau lebih mendapat potongan 10%. Potongan muncul otomatis di keranjang.</dd>
+          </div>
+          <div>
+            <dt>Ongkos kirim</dt>
+            <dd>Tarif tetap Rp 15.000 untuk setiap pesanan.</dd>
+          </div>
+          <div>
+            <dt>Stok</dt>
+            <dd>Stok berkurang setelah Anda menekan Buat pesanan. Produk yang habis tidak bisa dimasukkan ke keranjang.</dd>
+          </div>
+          <div>
+            <dt>Riwayat</dt>
+            <dd>Pesanan Anda tersimpan di browser dan tampil di halaman Checkout.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" data-scroll>
+    <div class="wadah">
+      <p><strong>Nama Mahasiswa, NIM 000000000</strong></p>
+      <p>Rona Kosmetik, proyek UAS Pemrograman Web 1, Universitas Pamulang Kampus Serang, 2026.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/jquery.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/animasi.js" defer></script>
+</body>
+</html>
