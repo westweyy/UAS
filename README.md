@@ -63,7 +63,9 @@ Teknologi: HTML5 semantik, CSS responsif, JavaScript, dan jQuery. Tanpa framewor
 |   |-- app.js          seluruh logika aplikasi
 |   `-- animasi.js      animasi masuk ringan dengan jQuery dan CSS
 |-- img/
-|   |-- *.svg           ilustrasi 12 produk
+|   |-- *.svg           ilustrasi produk (dekorasi beranda)
+|   |-- *.jpg           foto produk dari Wikimedia Commons (12)
+|   |-- kredit-foto.txt kredit dan lisensi foto
 |   `-- favicon.svg     ikon situs
 |-- .github/
 |   `-- workflows/      workflow publikasi GitHub Pages

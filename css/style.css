@@ -98,6 +98,7 @@ h1, h2, h3 { font-family: var(--tampil); line-height: 1.15; letter-spacing: -0.0
 .kartu { display: flex; flex-direction: column; background: var(--kertas); border: 1px solid var(--garis); }
 .kartu-foto { height: 230px; padding: var(--jarak-4) 0 0; display: flex; justify-content: center; align-items: flex-end; }
 .kartu-foto img { height: 100%; width: auto; }
+.kartu-foto img[src$=".jpg"] { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .kartu-isi { display: flex; flex-direction: column; gap: var(--jarak-1); padding: var(--jarak-4); flex: 1; }
 .kartu-isi h3 { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
 .kartu-kategori { font-size: var(--teks-kecil); color: var(--redam); }
@@ -135,6 +136,7 @@ h1, h2, h3 { font-family: var(--tampil); line-height: 1.15; letter-spacing: -0.0
 .baris:first-child { border-top: 1px solid var(--tinta); }
 .baris-foto { height: 76px; display: flex; justify-content: center; align-items: flex-end; padding-top: var(--jarak-1); }
 .baris-foto img { height: 100%; width: auto; }
+.baris-foto img[src$=".jpg"] { width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 2px; }
 .baris-nama strong { display: block; font-family: var(--tampil); font-size: 1rem; }
 .baris-nama span { font-size: var(--teks-kecil); color: var(--redam); }
 .atur-jumlah { display: flex; align-items: center; }
