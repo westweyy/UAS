@@ -31,9 +31,6 @@
   };
 
   try {
-    // Animasi JS berjalan, jadi pengaman dari <head> tidak diperlukan lagi.
-    if (window.__animasiAman) { clearTimeout(window.__animasiAman); }
-
     if (!("IntersectionObserver" in window)) {
       // Pengaman: browser lama tetap menampilkan semua konten.
       html.classList.remove("animasi-aktif");
@@ -68,6 +65,9 @@
         tampilkanSemua(grup.children);
       });
     }, 15000);
+
+    // Tandai animasi sudah siap agar pengaman di <head> tidak melepas kelas.
+    window.ronaAnimasiSiap = true;
   } catch (e) {
     // Kalau animasi gagal, jangan biarkan konten tersembunyi.
     html.classList.remove("animasi-aktif");

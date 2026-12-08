@@ -16,8 +16,10 @@
   <script>
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.classList.add("animasi-aktif");
-      window.__animasiAman = setTimeout(function () {
-        document.documentElement.classList.remove("animasi-aktif");
+      setTimeout(function () {
+        if (!window.ronaAnimasiSiap) {
+          document.documentElement.classList.remove("animasi-aktif");
+        }
       }, 4000);
     }
   </script>
@@ -51,7 +53,7 @@
 
     <section class="seksi">
       <div class="wadah">
-        <div id="keranjangKosong" class="kosong" data-tampil hidden>
+        <div id="keranjangKosong" class="kosong" hidden>
           <h2>Keranjang masih kosong</h2>
           <p>Pilih produk dari katalog, lalu kembali ke sini.</p>
           <a href="produk.html" class="tombol">Lihat produk</a>
@@ -81,6 +83,7 @@
 
   <footer class="footer" data-scroll>
     <div class="wadah">
+      <!-- GANTI: isi nama mahasiswa dan NIM di bawah ini -->
       <p><strong>Nama Mahasiswa, NIM 000000000</strong></p>
       <p>Rona Kosmetik, proyek UAS Pemrograman Web 1, Universitas Pamulang Kampus Serang, 2026.</p>
     </div>

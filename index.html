@@ -16,8 +16,10 @@
   <script>
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.classList.add("animasi-aktif");
-      window.__animasiAman = setTimeout(function () {
-        document.documentElement.classList.remove("animasi-aktif");
+      setTimeout(function () {
+        if (!window.ronaAnimasiSiap) {
+          document.documentElement.classList.remove("animasi-aktif");
+        }
       }, 4000);
     }
   </script>
@@ -26,7 +28,7 @@
 
   <header class="header">
     <div class="wadah bar">
-      <a href="index.html" class="logo">Rona<b>.</b> Kosmetik</a>
+      <a href="index.html" class="logo">Rona Kosmetik</a>
       <button id="tombolMenu" class="tombol-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
       <nav id="menu" class="menu" aria-label="Navigasi utama">
         <a href="index.html" aria-current="page">Beranda</a>
@@ -38,6 +40,10 @@
   </header>
 
   <main>
+    <noscript>
+      <p class="noscript">Bagian produk pilihan dan jumlah produk per kategori membutuhkan JavaScript. Aktifkan JavaScript di browser Anda untuk melihatnya.</p>
+    </noscript>
+
     <section class="hero">
       <div class="wadah hero-isi">
         <div>
@@ -106,6 +112,7 @@
 
   <footer class="footer" data-scroll>
     <div class="wadah">
+      <!-- GANTI: isi nama mahasiswa dan NIM di bawah ini -->
       <p><strong>Nama Mahasiswa, NIM 000000000</strong></p>
       <p>Rona Kosmetik, proyek UAS Pemrograman Web 1, Universitas Pamulang Kampus Serang, 2026.</p>
     </div>

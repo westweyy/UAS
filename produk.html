@@ -16,8 +16,10 @@
   <script>
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.classList.add("animasi-aktif");
-      window.__animasiAman = setTimeout(function () {
-        document.documentElement.classList.remove("animasi-aktif");
+      setTimeout(function () {
+        if (!window.ronaAnimasiSiap) {
+          document.documentElement.classList.remove("animasi-aktif");
+        }
       }, 4000);
     }
   </script>
@@ -55,15 +57,16 @@
           <div id="filterKategori" class="filter-grup" role="group" aria-label="Filter kategori"></div>
           <input id="cari" class="kolom-cari" type="search" placeholder="Cari produk" aria-label="Cari produk">
         </div>
-        <p id="jumlahProduk" class="jumlah-produk" data-scroll></p>
+        <p id="jumlahProduk" class="jumlah-produk" aria-live="polite" data-scroll></p>
         <div id="daftarProduk" class="grid-produk" data-scroll-grup></div>
-        <p id="pesanKosong" class="pesan-kosong" data-tampil hidden>Tidak ada produk dengan nama itu. Coba kata kunci lain atau pilih kategori Semua.</p>
+        <p id="pesanKosong" class="pesan-kosong" hidden>Tidak ada produk dengan nama itu. Coba kata kunci lain atau pilih kategori Semua.</p>
       </div>
     </section>
   </main>
 
   <footer class="footer" data-scroll>
     <div class="wadah">
+      <!-- GANTI: isi nama mahasiswa dan NIM di bawah ini -->
       <p><strong>Nama Mahasiswa, NIM 000000000</strong></p>
       <p>Rona Kosmetik, proyek UAS Pemrograman Web 1, Universitas Pamulang Kampus Serang, 2026.</p>
     </div>

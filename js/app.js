@@ -48,6 +48,18 @@
     return el;
   }
 
+  function ambilTerjual() {
+    var terjual = ambilData(KEY_TERJUAL, {});
+    if (!terjual || typeof terjual !== "object") { return {}; }
+    return terjual;
+  }
+
+  function ambilPesanan() {
+    var pesanan = ambilData(KEY_PESANAN, []);
+    if (!Array.isArray(pesanan)) { return []; }
+    return pesanan;
+  }
+
   function cariProduk(id) {
     // Bandingkan sebagai string supaya id dari localStorage tetap cocok.
     for (var i = 0; i < produk.length; i++) {
@@ -59,8 +71,7 @@
   // stok awal dikurangi barang yang sudah terjual lewat checkout
   function stokTersedia(p) {
     if (!p) { return 0; }
-    var terjual = ambilData(KEY_TERJUAL, {});
-    if (!terjual || typeof terjual !== "object") { terjual = {}; }
+    var terjual = ambilTerjual();
     return Math.max(0, p.stok - (terjual[p.id] || 0));
   }
 
@@ -75,57 +86,65 @@
     }, 2400);
   }
 
-  // Memuat keranjang dari localStorage dan membersihkan data yang tidak valid.
-  // Item yang jumlahnya melebihi stok otomatis dikoreksi dan diberi toast.
-  function ambilKeranjang() {
-    var mentah = ambilData(KEY_KERANJANG, []);
+  // Saring isi keranjang: buang item tidak valid dan koreksi jumlah melebihi stok.
+  function saringKeranjang(mentah) {
     if (!Array.isArray(mentah)) { mentah = []; }
 
     var bersih = [];
-    var berubah = false;
+    var adaPerubahan = false;
     var dikoreksi = false;
 
     for (var i = 0; i < mentah.length; i++) {
       var item = mentah[i];
-      if (!item || typeof item !== "object") { berubah = true; continue; }
+      if (!item || typeof item !== "object") { adaPerubahan = true; continue; }
 
       var p = cariProduk(item.id);
-      if (!p) { berubah = true; continue; }
+      if (!p) { adaPerubahan = true; continue; }
 
       var jumlah = item.jumlah;
       // Jumlah harus bilangan bulat lebih dari 0.
       if (typeof jumlah !== "number" || !isFinite(jumlah) ||
           Math.floor(jumlah) !== jumlah || jumlah <= 0) {
-        berubah = true;
+        adaPerubahan = true;
         continue;
       }
 
       var maks = stokTersedia(p);
       if (maks <= 0) {
-        berubah = true;
+        adaPerubahan = true;
         dikoreksi = true;
         continue;
       }
       if (jumlah > maks) {
         jumlah = maks;
-        berubah = true;
+        adaPerubahan = true;
         dikoreksi = true;
       }
 
       bersih.push({ id: p.id, jumlah: jumlah });
     }
 
-    // Simpan hasil pembersihan. Toast koreksi hanya muncul bila penyimpanan berhasil.
-    if (berubah && simpanData(KEY_KERANJANG, bersih) && dikoreksi) {
-      tampilkanToast("Jumlah beberapa produk disesuaikan dengan stok tersedia.");
-    }
-
-    bersih.dikoreksi = dikoreksi;
-    bersih.berubah = berubah;
-    return bersih;
+    return { bersih: bersih, adaPerubahan: adaPerubahan, dikoreksi: dikoreksi };
   }
 
-  function updateJumlahKeranjang() {
+  // Membaca keranjang yang valid tanpa menyimpan atau menampilkan toast.
+  function ambilKeranjang() {
+    return saringKeranjang(ambilData(KEY_KERANJANG, [])).bersih;
+  }
+
+  // Membersihkan data keranjang tersimpan. Mengembalikan true bila ada perubahan.
+  function bersihkanKeranjang() {
+    var hasil = saringKeranjang(ambilData(KEY_KERANJANG, []));
+    if (!hasil.adaPerubahan) { return false; }
+
+    // Toast koreksi hanya muncul bila penyimpanan berhasil.
+    if (simpanData(KEY_KERANJANG, hasil.bersih) && hasil.dikoreksi) {
+      tampilkanToast("Jumlah beberapa produk disesuaikan dengan stok tersedia.");
+    }
+    return true;
+  }
+
+  function perbaruiJumlahKeranjang() {
     var keranjang = ambilKeranjang();
     var jumlah = 0;
     for (var i = 0; i < keranjang.length; i++) {
@@ -168,7 +187,7 @@
     }
 
     if (!simpanData(KEY_KERANJANG, keranjang)) { return; }
-    updateJumlahKeranjang();
+    perbaruiJumlahKeranjang();
     tampilkanToast(p.nama + " masuk keranjang.");
   }
 
@@ -187,6 +206,7 @@
       if (baru < 1) {
         keranjang.splice(i, 1);
       } else if (baru > stokTersedia(p)) {
+        tampilkanKeranjang();
         tampilkanToast("Stok " + p.nama + " tinggal " + stokTersedia(p) + ".");
         return;
       } else {
@@ -196,7 +216,7 @@
     }
 
     if (!simpanData(KEY_KERANJANG, keranjang)) { return; }
-    updateJumlahKeranjang();
+    perbaruiJumlahKeranjang();
     tampilkanKeranjang();
   }
 
@@ -209,17 +229,21 @@
         tampilkanKeranjang();
         return;
       }
-      updateJumlahKeranjang();
+      perbaruiJumlahKeranjang();
       tampilkanKeranjang();
       tampilkanToast("Produk dihapus dari keranjang.");
     }
 
-    if (elemen) {
-      // jQuery: animasi slideUp dulu, lalu render ulang keranjang
-      $(elemen).stop(true, true).slideUp(220, hapusSekarang);
-    } else {
+    if (!elemen) {
       hapusSekarang();
+      return;
     }
+    // Cegah klik kedua selagi animasi slideUp masih berjalan.
+    if (elemen.getAttribute("data-hapus") === "jalan") { return; }
+    elemen.setAttribute("data-hapus", "jalan");
+
+    // jQuery: animasi slideUp dulu, lalu render ulang keranjang
+    $(elemen).stop(true, true).slideUp(220, hapusSekarang);
   }
 
   function hitungTotal() {
@@ -245,12 +269,12 @@
   }
 
   function isiRingkasan() {
-    var h = hitungTotal();
+    var hitungan = hitungTotal();
     var isi = {
-      ringSubtotal: formatRupiah(h.subtotal),
-      ringDiskon: "-" + formatRupiah(h.diskon),
-      ringOngkir: formatRupiah(h.ongkir),
-      ringTotal: formatRupiah(h.total)
+      ringSubtotal: formatRupiah(hitungan.subtotal),
+      ringDiskon: "-" + formatRupiah(hitungan.diskon),
+      ringOngkir: formatRupiah(hitungan.ongkir),
+      ringTotal: formatRupiah(hitungan.total)
     };
     for (var id in isi) {
       if (Object.prototype.hasOwnProperty.call(isi, id)) {
@@ -267,22 +291,24 @@
 
   /* kartu produk, dipakai di beranda dan katalog */
 
-  function buatKartu(p) {
-    var sisa = stokTersedia(p);
-    var kartu = buatElemen("article", "kartu");
-    kartu.setAttribute("data-nama", p.nama.toLowerCase());
-    kartu.setAttribute("data-id", p.id);
-
-    var foto = buatElemen("div", "kartu-foto");
+  function buatFoto(p, kelas, teksAlt) {
+    var foto = buatElemen("div", kelas);
     foto.style.background = p.warna;
     var img = buatElemen("img");
     img.src = p.gambar;
-    img.alt = p.nama;
+    img.alt = teksAlt;
     img.loading = "lazy";
     img.width = 200;
     img.height = 300;
     foto.appendChild(img);
-    kartu.appendChild(foto);
+    return foto;
+  }
+
+  function buatKartu(p) {
+    var sisa = stokTersedia(p);
+    var kartu = buatElemen("article", "kartu");
+    kartu.setAttribute("data-nama", p.nama.toLowerCase());
+    kartu.appendChild(buatFoto(p, "kartu-foto", p.nama));
 
     var isi = buatElemen("div", "kartu-isi");
     isi.appendChild(buatElemen("h3", "", p.nama));
@@ -422,17 +448,7 @@
       if (!p) { return; }
 
       var baris = buatElemen("div", "baris");
-      baris.setAttribute("data-id", p.id);
-
-      var foto = buatElemen("div", "baris-foto");
-      foto.style.background = p.warna;
-      var img = buatElemen("img");
-      img.src = p.gambar;
-      img.alt = "";
-      img.width = 200;
-      img.height = 300;
-      foto.appendChild(img);
-      baris.appendChild(foto);
+      baris.appendChild(buatFoto(p, "baris-foto", ""));
 
       var nama = buatElemen("div", "baris-nama");
       nama.appendChild(buatElemen("strong", "", p.nama));
@@ -494,7 +510,7 @@
 
   function konfirmasi(judul, pesan, aksi) {
     if (!siapkanDialog()) {
-      aksi();
+      if (confirm(pesan)) { aksi(); }
       return;
     }
     document.getElementById("dialogJudul").textContent = judul;
@@ -512,7 +528,7 @@
         "Semua produk di keranjang akan dihapus. Lanjutkan?",
         function () {
           if (!simpanData(KEY_KERANJANG, [])) { return; }
-          updateJumlahKeranjang();
+          perbaruiJumlahKeranjang();
           tampilkanKeranjang();
           tampilkanToast("Keranjang dikosongkan.");
         }
@@ -522,7 +538,7 @@
 
   /* checkout dan validasi */
 
-  function setError(idField, pesan) {
+  function tampilkanErrorField(idField, pesan) {
     var kolom = document.getElementById(idField);
     var error = document.getElementById("err-" + idField);
     if (!kolom || !error) { return pesan === ""; }
@@ -542,22 +558,22 @@
 
   function cekNama() {
     var nilai = document.getElementById("nama").value.trim();
-    if (nilai === "") { return setError("nama", "Isi nama lengkap Anda."); }
-    if (nilai.length < 3) { return setError("nama", "Nama minimal 3 huruf."); }
+    if (nilai === "") { return tampilkanErrorField("nama", "Isi nama lengkap Anda."); }
+    if (nilai.length < 3) { return tampilkanErrorField("nama", "Nama minimal 3 huruf."); }
     // Huruf Unicode (termasuk huruf beraksen) serta spasi, titik, apostrof, dan strip.
     if (!/^[\p{L} .'-]+$/u.test(nilai)) {
-      return setError("nama", "Nama hanya boleh berisi huruf, spasi, titik, apostrof, atau strip.");
+      return tampilkanErrorField("nama", "Nama hanya boleh berisi huruf, spasi, titik, apostrof, atau strip.");
     }
-    return setError("nama", "");
+    return tampilkanErrorField("nama", "");
   }
 
   function cekEmail() {
     var nilai = document.getElementById("email").value.trim();
-    if (nilai === "") { return setError("email", "Isi alamat email Anda."); }
+    if (nilai === "") { return tampilkanErrorField("email", "Isi alamat email Anda."); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nilai)) {
-      return setError("email", "Format email belum benar. Contoh: nama@email.com");
+      return tampilkanErrorField("email", "Format email belum benar. Contoh: nama@email.com");
     }
-    return setError("email", "");
+    return tampilkanErrorField("email", "");
   }
 
   // Ubah 628xx atau +628xx menjadi 08xx.
@@ -575,37 +591,37 @@
   function cekHp() {
     var input = document.getElementById("hp");
     var asli = input.value.trim();
-    if (asli === "") { return setError("hp", "Isi nomor HP Anda."); }
+    if (asli === "") { return tampilkanErrorField("hp", "Isi nomor HP Anda."); }
 
     var nilai = normalisasiHp(asli);
     if (!/^[0-9]+$/.test(nilai)) {
-      return setError("hp", "Nomor HP hanya boleh berisi angka.");
+      return tampilkanErrorField("hp", "Nomor HP hanya boleh berisi angka.");
     }
     if (nilai.indexOf("08") !== 0) {
-      return setError("hp", "Nomor HP harus diawali 08, 628, atau +628.");
+      return tampilkanErrorField("hp", "Nomor HP harus diawali 08, 628, atau +628.");
     }
     if (nilai.length < 10 || nilai.length > 13) {
-      return setError("hp", "Nomor HP harus 10 sampai 13 digit.");
+      return tampilkanErrorField("hp", "Nomor HP harus 10 sampai 13 digit.");
     }
 
     input.value = nilai;
-    return setError("hp", "");
+    return tampilkanErrorField("hp", "");
   }
 
   function cekAlamat() {
     var nilai = document.getElementById("alamat").value.trim();
-    if (nilai === "") { return setError("alamat", "Isi alamat pengiriman."); }
+    if (nilai === "") { return tampilkanErrorField("alamat", "Isi alamat pengiriman."); }
     if (nilai.length < 10) {
-      return setError("alamat", "Alamat minimal 10 karakter. Tulis jalan, nomor, dan kota.");
+      return tampilkanErrorField("alamat", "Alamat minimal 10 karakter. Tulis jalan, nomor, dan kota.");
     }
-    return setError("alamat", "");
+    return tampilkanErrorField("alamat", "");
   }
 
   function cekPembayaran() {
     if (document.getElementById("pembayaran").value === "") {
-      return setError("pembayaran", "Pilih salah satu metode pembayaran.");
+      return tampilkanErrorField("pembayaran", "Pilih salah satu metode pembayaran.");
     }
-    return setError("pembayaran", "");
+    return tampilkanErrorField("pembayaran", "");
   }
 
   function tampilkanRingkasanCheckout() {
@@ -626,8 +642,7 @@
   }
 
   function tampilkanRiwayat() {
-    var pesanan = ambilData(KEY_PESANAN, []);
-    if (!Array.isArray(pesanan)) { pesanan = []; }
+    var pesanan = ambilPesanan();
 
     var wadah = document.getElementById("daftarRiwayat");
     wadah.innerHTML = "";
@@ -661,26 +676,26 @@
     animasiMasuk(wadah.children);
   }
 
-  function kodeSudahAda(semua, kode) {
-    for (var i = 0; i < semua.length; i++) {
-      if (semua[i] && semua[i].kode === kode) { return true; }
+  function kodeSudahAda(daftarPesanan, kode) {
+    for (var i = 0; i < daftarPesanan.length; i++) {
+      if (daftarPesanan[i] && daftarPesanan[i].kode === kode) { return true; }
     }
     return false;
   }
 
   // Kode unik: RN + 4 digit terakhir waktu + 3 angka acak.
-  function buatKodePesanan(semua) {
+  function buatKodePesanan(daftarPesanan) {
     var kode = "";
     var percobaan = 0;
     do {
       kode = "RN" + String(Date.now()).slice(-4) + String(Math.floor(Math.random() * 900) + 100);
       percobaan++;
-    } while (kodeSudahAda(semua, kode) && percobaan < 50);
+    } while (kodeSudahAda(daftarPesanan, kode) && percobaan < 50);
     return kode;
   }
 
-  function buatPesanan(semua) {
-    var h = hitungTotal();
+  function buatPesanan(daftarPesanan) {
+    var hitungan = hitungTotal();
     var keranjang = ambilKeranjang();
     var barang = [];
 
@@ -691,7 +706,7 @@
     }
 
     return {
-      kode: buatKodePesanan(semua),
+      kode: buatKodePesanan(daftarPesanan),
       tanggal: new Date().toLocaleString("id-ID"),
       nama: document.getElementById("nama").value.trim(),
       email: document.getElementById("email").value.trim(),
@@ -699,13 +714,12 @@
       alamat: document.getElementById("alamat").value.trim(),
       pembayaran: document.getElementById("pembayaran").value,
       barang: barang,
-      total: h.total
+      total: hitungan.total
     };
   }
 
   function kurangiStok(barang) {
-    var terjual = ambilData(KEY_TERJUAL, {});
-    if (!terjual || typeof terjual !== "object") { terjual = {}; }
+    var terjual = ambilTerjual();
     barang.forEach(function (b) {
       terjual[b.id] = (terjual[b.id] || 0) + b.jumlah;
     });
@@ -732,15 +746,16 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
 
-      // Cek ulang stok tepat sebelum pesanan dibuat.
+      // Bersihkan dulu; bila stok berubah, minta pengguna cek ulang keranjang.
+      var berubah = bersihkanKeranjang();
       var keranjang = ambilKeranjang();
-      if (keranjang.length === 0) {
-        tampilkanToast("Keranjang masih kosong.");
-        return;
-      }
-      if (keranjang.berubah) {
+      if (berubah) {
         tampilkanToast("Stok berubah. Keranjang sudah disesuaikan, silakan cek ulang.");
         setTimeout(function () { window.location.href = "keranjang.html"; }, 1200);
+        return;
+      }
+      if (keranjang.length === 0) {
+        tampilkanToast("Keranjang masih kosong.");
         return;
       }
 
@@ -751,20 +766,18 @@
         return;
       }
 
-      var semua = ambilData(KEY_PESANAN, []);
-      if (!Array.isArray(semua)) { semua = []; }
+      var daftarPesanan = ambilPesanan();
+      var pesanan = buatPesanan(daftarPesanan);
+      daftarPesanan.push(pesanan);
 
-      var pesanan = buatPesanan(semua);
-      semua.push(pesanan);
-
-      if (!simpanData(KEY_PESANAN, semua)) { return; }
+      if (!simpanData(KEY_PESANAN, daftarPesanan)) { return; }
       var stokTersimpan = kurangiStok(pesanan.barang);
       var keranjangBersih = simpanData(KEY_KERANJANG, []);
-      updateJumlahKeranjang();
+      perbaruiJumlahKeranjang();
 
       // bersihkan semua pesan error dan tanda salah di form
       ["nama", "email", "hp", "alamat", "pembayaran"].forEach(function (id) {
-        setError(id, "");
+        tampilkanErrorField(id, "");
       });
       form.reset();
 
@@ -773,11 +786,12 @@
       sukses.hidden = false;
       document.getElementById("kodeSukses").textContent = pesanan.kode;
       tampilkanRiwayat();
-      if (keranjangBersih && stokTersimpan) {
+      if (!stokTersimpan || !keranjangBersih) {
+        tampilkanToast("Pesanan tersimpan, tetapi stok atau keranjang gagal diperbarui. Muat ulang halaman.");
+      } else {
         tampilkanToast("Pesanan " + pesanan.kode + " berhasil dibuat.");
       }
 
-      // geser halus ke kotak sukses
       if (sukses.scrollIntoView) {
         sukses.scrollIntoView({ behavior: "smooth", block: "start" });
       }
@@ -849,7 +863,8 @@
     var halaman = document.body.getAttribute("data-halaman");
 
     initMenu();
-    updateJumlahKeranjang();
+    bersihkanKeranjang();
+    perbaruiJumlahKeranjang();
 
     switch (halaman) {
       case "beranda":
